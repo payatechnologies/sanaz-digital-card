@@ -3,7 +3,8 @@ const original = {async fetch(r){const p=new URL(r.url).pathname;if(p==='/favico
 
 export default {async fetch(r){
 const u=new URL(r.url), parts=u.pathname.split('/').filter(Boolean), key=parts[0], d=executives[key];
-if(!d)return original.fetch(r);
+if(['/favicon.ico','/favicon.png','/favicon.svg'].includes(u.pathname))return new Response('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="18" fill="#071d35"/><text x="64" y="73" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="31" fill="#54d4ed">SUFOS</text></svg>',{headers:{'Content-Type':'image/svg+xml'}});
+if(!d){const res=await original.fetch(r);if(u.pathname==='/'||u.pathname==='/sanaz')return new Response((await res.text()).replaceAll('/favicon.png','/favicon.svg'),{headers:res.headers});return res;}
 const [name,n,role,phone,email,img]=d, base='/'+key, title='Co-Founder & '+role;
 const headers={'Content-Type':'text/html; charset=utf-8'};
 if(parts[1]==='contact.vcf')return new Response(['BEGIN:VCARD','VERSION:3.0','N:'+n+';;;','FN:'+name,'ORG:SUFOS Systems','TITLE:'+title,'TEL;TYPE=CELL:'+phone,'EMAIL;TYPE=WORK,INTERNET:'+email,'URL:'+u.origin+base,'END:VCARD',''].join('\r\n'),{headers:{'Content-Type':'text/vcard; charset=utf-8','Content-Disposition':'attachment; filename="'+key+'.vcf"'}});
